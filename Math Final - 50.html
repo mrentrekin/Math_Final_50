@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Assessment — 8th Grade Mathematics</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14; --surface: #13161e; --surface2: #1a1e2a; --border: #252a38;
+    --blue: #3b82f6; --cyan: #22d3ee; --green: #10b981; --red: #ef4444; --amber: #f59e0b;
+    --text: #e2e8f0; --text-dim: #64748b; --mono: 'Space Mono', monospace; --sans: 'Outfit', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 20px; line-height: 1.6; min-height: 100vh; position: relative; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.1) 0%, transparent 100%); pointer-events: none; z-index: 0; }
+  .page-wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero { text-align: center; padding: 60px 0; }
+  .hero-eyebrow { font-family: var(--mono); font-size: 11px; color: var(--cyan); text-transform: uppercase; letter-spacing: 3px; }
+  .dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; position: sticky; top: 10px; z-index: 10; }
+  .dash-card { background: var(--surface); border: 1px solid var(--border); padding: 12px; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  .dash-val { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: var(--blue); }
+  .section-header { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin: 50px 0 25px; display: flex; align-items: center; gap: 12px; }
+  .section-badge { background: var(--blue); padding: 4px 12px; border-radius: 20px; font-size: 10px; font-family: var(--mono); color: white; }
+  .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 20px; transition: 0.3s; }
+  .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+  .mc-option { display: flex; align-items: center; gap: 10px; padding: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: 0.2s; font-size: 14px; }
+  .mc-option:hover { border-color: var(--blue); }
+  .mc-option.selected { border-color: var(--blue); background: rgba(59,130,246,0.1); }
+  .mc-option input { display: none; }
+  .text-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; color: white; width: 100%; max-width: 400px; margin-top: 12px; outline: none; font-family: var(--mono); }
+  .feedback-chip { display: none; margin-top: 15px; padding: 12px; border-radius: 8px; font-size: 13px; }
+  .feedback-chip.show { display: block; }
+  .feedback-chip.correct { background: rgba(16,185,129,0.1); color: var(--green); border: 1px solid var(--green); }
+  .feedback-chip.incorrect { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid var(--red); }
+  .btn-submit { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: white; border: none; padding: 25px; border-radius: 16px; width: 100%; font-weight: 800; cursor: pointer; font-size: 1.2rem; margin: 40px 0; }
+  .results-panel { display: none; background: var(--surface); padding: 40px; border-radius: 24px; text-align: center; border: 2px solid var(--blue); margin-bottom: 100px; }
+  .results-panel.show { display: block; }
+  @media (max-width: 600px) { .mc-grid { grid-template-columns: 1fr; } .dashboard { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <div class="hero">
+    <p class="hero-eyebrow">The Ultimate Mastery Challenge</p>
+    <h1>8th Grade Final Assessment</h1>
+    <p style="color:var(--text-dim)">50 Questions · Units 1–5 Comprehensive Review</p>
+  </div>
+
+  <div class="dashboard">
+    <div class="dash-card"><div class="dash-val" id="dash-answered">0</div><div class="dash-label" style="font-size:9px">Answered</div></div>
+    <div class="dash-card"><div class="dash-val" id="dash-remaining">50</div><div class="dash-label" style="font-size:9px">Remaining</div></div>
+    <div class="dash-card"><div class="dash-val" id="dash-score">—</div><div class="dash-label" style="font-size:9px">Correct</div></div>
+    <div class="dash-card"><div class="dash-val" id="dash-pct">—</div><div class="dash-label" style="font-size:9px">Grade</div></div>
+  </div>
+
+  <form id="quizForm">
+    <div class="section">
+      <div class="section-header"><span class="section-badge">Unit 1</span><h3>The Number System & Exponents</h3></div>
+      <div class="question-card" id="qcard-1"><p>1. Is √25 rational or irrational?</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q1','correct')"><input type="radio"> Rational</label>
+          <label class="mc-option" onclick="selectMC(this,'q1','wrong')"><input type="radio"> Irrational</label>
+        </div><div class="feedback-chip" id="fb-1"></div></div>
+      
+      <div class="question-card" id="qcard-2"><p>2. Simplify 2³ × 2⁴:</p><input class="text-input" id="q2" placeholder="e.g. 2^7"><div class="feedback-chip" id="fb-2"></div></div>
+      <div class="question-card" id="qcard-3"><p>3. Express 0.00058 in scientific notation:</p><input class="text-input" id="q3"><div class="feedback-chip" id="fb-3"></div></div>
+      <div class="question-card" id="qcard-4"><p>4. Convert 0.666... to a fraction:</p><input class="text-input" id="q4"><div class="feedback-chip" id="fb-4"></div></div>
+      <div class="question-card" id="qcard-5"><p>5. What is the value of 9⁻²?</p><input class="text-input" id="q5"><div class="feedback-chip" id="fb-5"></div></div>
+      <div class="question-card" id="qcard-6"><p>6. Estimate √30 to the nearest tenth:</p><input class="text-input" id="q6"><div class="feedback-chip" id="fb-6"></div></div>
+      <div class="question-card" id="qcard-7"><p>7. Solve for x: x³ = 8</p><input class="text-input" id="q7"><div class="feedback-chip" id="fb-7"></div></div>
+      <div class="question-card" id="qcard-8"><p>8. Which is larger: 4 × 10³ or 9 × 10²?</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q8','correct')"><input type="radio"> 4 x 10³</label><label class="mc-option" onclick="selectMC(this,'q8','wrong')"><input type="radio"> 9 x 10²</label></div><div class="feedback-chip" id="fb-8"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span class="section-badge">Unit 2</span><h3>Transformations & Similarity</h3></div>
+      <div class="question-card" id="qcard-9"><p>9. A translation is a rigid motion. (True/False)</p><input class="text-input" id="q9"><div class="feedback-chip" id="fb-9"></div></div>
+      <div class="question-card" id="qcard-10"><p>10. Reflecting (3, 5) over the x-axis results in:</p><input class="text-input" id="q10"><div class="feedback-chip" id="fb-10"></div></div>
+      <div class="question-card" id="qcard-11"><p>11. A dilation with k=2 creates a congruent figure. (True/False)</p><input class="text-input" id="q11"><div class="feedback-chip" id="fb-11"></div></div>
+      <div class="question-card" id="qcard-12"><p>12. Rotating 180° changes (x, y) to (-x, -y). (True/False)</p><input class="text-input" id="q12"><div class="feedback-chip" id="fb-12"></div></div>
+      <div class="question-card" id="qcard-13"><p>13. Two figures are similar if they have the same ________ but different ________.</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q13','correct')"><input type="radio"> Shape / Size</label><label class="mc-option" onclick="selectMC(this,'q13','wrong')"><input type="radio"> Size / Shape</label></div><div class="feedback-chip" id="fb-13"></div></div>
+      <div class="question-card" id="qcard-14"><p>14. Are all squares similar to each other?</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q14','correct')"><input type="radio"> Yes</label><label class="mc-option" onclick="selectMC(this,'q14','wrong')"><input type="radio"> No</label></div><div class="feedback-chip" id="fb-14"></div></div>
+      <div class="question-card" id="qcard-15"><p>15. A rotation of 90° CCW turns (1, 2) into:</p><input class="text-input" id="q15"><div class="feedback-chip" id="fb-15"></div></div>
+      <div class="question-card" id="qcard-16"><p>16. Rigid motions preserve angle measures. (True/False)</p><input class="text-input" id="q16"><div class="feedback-chip" id="fb-16"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span class="section-badge">Unit 3</span><h3>Linear Equations & Systems</h3></div>
+      <div class="question-card" id="qcard-17"><p>17. Solve for x: 2x + 5 = 15</p><input class="text-input" id="q17"><div class="feedback-chip" id="fb-17"></div></div>
+      <div class="question-card" id="qcard-18"><p>18. What is the slope of y = -4x + 2?</p><input class="text-input" id="q18"><div class="feedback-chip" id="fb-18"></div></div>
+      <div class="question-card" id="qcard-19"><p>19. Solve for x: 3(x - 1) = 9</p><input class="text-input" id="q19"><div class="feedback-chip" id="fb-19"></div></div>
+      <div class="question-card" id="qcard-20"><p>20. A system of parallel lines has ________ solutions.</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q20','correct')"><input type="radio"> Zero</label><label class="mc-option" onclick="selectMC(this,'q20','wrong')"><input type="radio"> Infinite</label></div><div class="feedback-chip" id="fb-20"></div></div>
+      <div class="question-card" id="qcard-21"><p>21. Where do y=x and y=-x + 4 intersect?</p><input class="text-input" id="q21" placeholder="(x, y)"><div class="feedback-chip" id="fb-21"></div></div>
+      <div class="question-card" id="qcard-22"><p>22. Solve: 5x = 5x + 10</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q22','correct')"><input type="radio"> No Solution</label><label class="mc-option" onclick="selectMC(this,'q22','wrong')"><input type="radio"> x = 10</label></div><div class="feedback-chip" id="fb-22"></div></div>
+      <div class="question-card" id="qcard-23"><p>23. Find the slope between (1, 2) and (3, 6):</p><input class="text-input" id="q23"><div class="feedback-chip" id="fb-23"></div></div>
+      <div class="question-card" id="qcard-24"><p>24. In y = mx + b, b represents the ________.</p><input class="text-input" id="q24"><div class="feedback-chip" id="fb-24"></div></div>
+      <div class="question-card" id="qcard-25"><p>25. Solve for x: 0.5x = 10</p><input class="text-input" id="q25"><div class="feedback-chip" id="fb-25"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span class="section-badge">Unit 4</span><h3>Functions</h3></div>
+      <div class="question-card" id="qcard-26"><p>26. Does a vertical line represent a function?</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q26','wrong')"><input type="radio"> Yes</label><label class="mc-option" onclick="selectMC(this,'q26','correct')"><input type="radio"> No</label></div><div class="feedback-chip" id="fb-26"></div></div>
+      <div class="question-card" id="qcard-27"><p>27. If f(x) = x² + 1, find f(3):</p><input class="text-input" id="q27"><div class="feedback-chip" id="fb-27"></div></div>
+      <div class="question-card" id="qcard-28"><p>28. Is y = x³ linear or non-linear?</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q28','wrong')"><input type="radio"> Linear</label><label class="mc-option" onclick="selectMC(this,'q28','correct')"><input type="radio"> Non-Linear</label></div><div class="feedback-chip" id="fb-28"></div></div>
+      <div class="question-card" id="qcard-29"><p>29. The 'domain' refers to the set of ________ values.</p><input class="text-input" id="q29" placeholder="x or y?"><div class="feedback-chip" id="fb-29"></div></div>
+      <div class="question-card" id="qcard-30"><p>30. A function can have one input mapping to two outputs. (True/False)</p><input class="text-input" id="q30"><div class="feedback-chip" id="fb-30"></div></div>
+      <div class="question-card" id="qcard-31"><p>31. Which has a higher rate of change: y = 5x or y = 2x + 100?</p><input class="text-input" id="q31"><div class="feedback-chip" id="fb-31"></div></div>
+      <div class="question-card" id="qcard-32"><p>32. Identify the initial value in y = 7x - 4:</p><input class="text-input" id="q32"><div class="feedback-chip" id="fb-32"></div></div>
+      <div class="question-card" id="qcard-33"><p>33. A horizontal line has a slope of ________.</p><input class="text-input" id="q33"><div class="feedback-chip" id="fb-33"></div></div>
+      <div class="question-card" id="qcard-34"><p>34. Linear functions have a constant rate of change. (True/False)</p><input class="text-input" id="q34"><div class="feedback-chip" id="fb-34"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span class="section-badge">Unit 5</span><h3>Pythagoras & Volume</h3></div>
+      <div class="question-card" id="qcard-35"><p>35. State the Pythagorean Theorem formula:</p><input class="text-input" id="q35" placeholder="a^2 + b^2 = c^2"><div class="feedback-chip" id="fb-35"></div></div>
+      <div class="question-card" id="qcard-36"><p>36. Find c if a=6 and b=8:</p><input class="text-input" id="q36"><div class="feedback-chip" id="fb-36"></div></div>
+      <div class="question-card" id="qcard-37"><p>37. Find the volume of a cylinder with r=2, h=5 (Keep in terms of π):</p><input class="text-input" id="q37"><div class="feedback-chip" id="fb-37"></div></div>
+      <div class="question-card" id="qcard-38"><p>38. A cone's volume is ________ the volume of a cylinder.</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q38','correct')"><input type="radio"> 1/3</label><label class="mc-option" onclick="selectMC(this,'q38','wrong')"><input type="radio"> 1/2</label></div><div class="feedback-chip" id="fb-38"></div></div>
+      <div class="question-card" id="qcard-39"><p>39. Distance between (0,0) and (3,4):</p><input class="text-input" id="q39"><div class="feedback-chip" id="fb-39"></div></div>
+      <div class="question-card" id="qcard-40"><p>40. Formula for volume of a sphere:</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q40','correct')"><input type="radio"> 4/3 πr³</label><label class="mc-option" onclick="selectMC(this,'q40','wrong')"><input type="radio"> πr²h</label></div><div class="feedback-chip" id="fb-40"></div></div>
+      <div class="question-card" id="qcard-41"><p>41. Legs of a right triangle are 9 and 12. Hypotenuse is ________.</p><input class="text-input" id="q41"><div class="feedback-chip" id="fb-41"></div></div>
+      <div class="question-card" id="qcard-42"><p>42. The hypotenuse is always the shortest side. (True/False)</p><input class="text-input" id="q42"><div class="feedback-chip" id="fb-42"></div></div>
+      <div class="question-card" id="qcard-43"><p>43. Volume is measured in ________ units.</p><input class="text-input" id="q43" placeholder="cubic"><div class="feedback-chip" id="fb-43"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span class="section-badge">Mastery</span><h3>Final Mixed Mastery</h3></div>
+      <div class="question-card" id="qcard-44"><p>44. Two angles of a triangle are 50° and 60°. Third angle?</p><input class="text-input" id="q44"><div class="feedback-chip" id="fb-44"></div></div>
+      <div class="question-card" id="qcard-45"><p>45. Is a circle a function?</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q45','wrong')"><input type="radio"> Yes</label><label class="mc-option" onclick="selectMC(this,'q45','correct')"><input type="radio"> No</label></div><div class="feedback-chip" id="fb-45"></div></div>
+      <div class="question-card" id="qcard-46"><p>46. Slope of a vertical line is ________.</p><input class="text-input" id="q46" placeholder="undefined"><div class="feedback-chip" id="fb-46"></div></div>
+      <div class="question-card" id="qcard-47"><p>47. (x⁴)² = x to the power of ________.</p><input class="text-input" id="q47"><div class="feedback-chip" id="fb-47"></div></div>
+      <div class="question-card" id="qcard-48"><p>48. Reflection preserves shape but changes ________.</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q48','correct')"><input type="radio"> Orientation</label><label class="mc-option" onclick="selectMC(this,'q48','wrong')"><input type="radio"> Size</label></div><div class="feedback-chip" id="fb-48"></div></div>
+      <div class="question-card" id="qcard-49"><p>49. Solve: x/2 + 5 = 10</p><input class="text-input" id="q49"><div class="feedback-chip" id="fb-49"></div></div>
+      <div class="question-card" id="qcard-50"><p>50. Congratulations! Is math awesome?</p><div class="mc-grid"><label class="mc-option" onclick="selectMC(this,'q50','correct')"><input type="radio"> Yes</label><label class="mc-option" onclick="selectMC(this,'q50','correct')"><input type="radio"> Absolutely</label></div><div class="feedback-chip" id="fb-50"></div></div>
+    </div>
+  </form>
+
+  <button class="btn-submit" onclick="gradeFinal()">Submit Final 50-Question Assessment</button>
+
+  <div class="results-panel" id="resultsPanel">
+    <h1 id="finalGrade">Grade: —</h1>
+    <h3 id="finalScore">0 / 50</h3>
+    <p id="resultsMsg" style="margin-top:15px; color:var(--text-mid)"></p>
+    <button onclick="location.reload()" style="margin-top:25px; background:none; border:1px solid var(--border); color:white; padding:10px 20px; border-radius:10px; cursor:pointer;">Restart Assessment</button>
+  </div>
+</div>
+
+<script>
+const TOTAL = 50;
+const answered = {};
+const ANSWERS = {
+  q2:{a:['2^7','27','2 to the 7'], e:'Keep base, add exponents.'},
+  q3:{a:['5.8*10^-4','5.8x10^-4'], e:'Move 4 places right.'},
+  q4:{a:['2/3'], e:'0.6 repeating is 2/3.'},
+  q5:{a:['1/81'], e:'1 over 9 squared.'},
+  q6:{a:['5.5'], e:'5.5*5.5=30.25.'},
+  q7:{a:['2'], e:'2*2*2=8.'},
+  q9:{a:['true'], e:'Translations preserve shape/size.'},
+  q10:{a:['(3,-5)','3,-5'], e:'Reflect x: (x,-y).'},
+  q11:{a:['false'], e:'Dilation changes size.'},
+  q12:{a:['true'], e:'180 rotation rule.'},
+  q15:{a:['(-2,1)','-2,1'], e:'90CCW: (-y, x).'},
+  q16:{a:['true'], e:'Angles stay same in rigid motion.'},
+  q17:{a:['5'], e:'2x=10.'},
+  q18:{a:['-4'], e:'Coefficient of x.'},
+  q19:{a:['4'], e:'3x-3=9 -> 3x=12.'},
+  q21:{a:['(2,2)','2,2'], e:'x=-x+4 -> 2x=4.'},
+  q23:{a:['2'], e:'(6-2)/(3-1) = 4/2 = 2.'},
+  q24:{a:['y-intercept','intercept'], e:'Where it crosses y.'},
+  q25:{a:['20'], e:'10 / 0.5 = 20.'},
+  q27:{a:['10'], e:'3 squared plus 1.'},
+  q29:{a:['x','input'], e:'X is domain.'},
+  q30:{a:['false'], e:'Function definition: 1 in, 1 out.'},
+  q31:{a:['y=5x','5x','y=5'], e:'Slope 5 > Slope 2.'},
+  q32:{a:['-4'], e:'The b value.'},
+  q33:{a:['0','zero'], e:'No rise.'},
+  q34:{a:['true'], e:'Linear = straight = constant rate.'},
+  q35:{a:['a^2+b^2=c^2','a2+b2=c2'], e:'Standard theorem.'},
+  q36:{a:['10'], e:'36+64=100. √100=10.'},
+  q37:{a:['20pi','20 pi'], e:'pi * 2^2 * 5 = 20pi.'},
+  q39:{a:['5'], e:'3-4-5 triangle.'},
+  q41:{a:['15'], e:'81+144=225. √225=15.'},
+  q42:{a:['false'], e:'It is always the longest.'},
+  q43:{a:['cubic','cube'], e:'3 dimensions.'},
+  q44:{a:['70'], e:'180 - 110 = 70.'},
+  q46:{a:['undefined'], e:'Vertical lines have no run.'},
+  q47:{a:['8'], e:'Multiply exponents: 4*2.'},
+  q49:{a:['10'], e:'x/2 = 5 -> x=10.'}
+};
+
+function selectMC(el, qId, val) {
+  el.closest('.mc-grid').querySelectorAll('.mc-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answered[qId] = { val, type: 'mc' };
+  updateDash();
+}
+
+const inputs = document.querySelectorAll('.text-input');
+inputs.forEach(inp => {
+  inp.addEventListener('input', () => {
+    const v = inp.value.trim().toLowerCase();
+    if(v) answered[inp.id] = { val: v, type: 'text' }; else delete answered[inp.id];
+    updateDash();
+  });
+});
+
+function updateDash() {
+  const count = Object.keys(answered).length;
+  document.getElementById('dash-answered').textContent = count;
+  document.getElementById('dash-remaining').textContent = TOTAL - count;
+}
+
+function gradeFinal() {
+  let score = 0;
+  for(let i=1; i<=TOTAL; i++) {
+    const qId = 'q'+i;
+    const ans = answered[qId];
+    let isCorrect = false;
+    if(ans) {
+      if(ans.type === 'mc') isCorrect = (ans.val === 'correct');
+      else isCorrect = ANSWERS[qId].a.some(a => ans.val.replace(/\s/g,'').includes(a.replace(/\s/g,'')));
+    }
+    if(isCorrect) score++;
+    const fb = document.getElementById('fb-'+i);
+    fb.classList.add('show', isCorrect ? 'correct' : 'incorrect');
+    fb.innerHTML = `<strong>${isCorrect ? '✓' : '✗'}</strong> — ${ANSWERS[qId]?.e || 'Great job!'}`;
+  }
+  const panel = document.getElementById('resultsPanel');
+  panel.classList.add('show');
+  document.getElementById('finalScore').textContent = `${score} / 50`;
+  const pct = (score/TOTAL*100);
+  document.getElementById('dash-pct').textContent = pct + '%';
+  document.getElementById('finalGrade').textContent = 'Grade: ' + (pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 70 ? 'C' : 'Review Required');
+  window.scrollTo(0, document.body.scrollHeight);
+}
+</script>
+</body>
+</html>
